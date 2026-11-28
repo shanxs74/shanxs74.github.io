@@ -9,7 +9,7 @@ const postsCollection = defineCollection({
 		description: z.string().optional().default(""),
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),
-		category: z.string().optional().nullable().default(""),
+		category: z.enum(["SOC & Blue Team Labs", "CTF Writeups", "Malware Analysis & Reverse Engineering", "Cloud Security (AWS)", "General"]).optional().default("General"),
 		lang: z.string().optional().default(""),
 
 		/* For internal use */

@@ -4,7 +4,7 @@
 > **التقنية:** Astro 5 + قالب Fuwari + GitHub Pages (الـ Deploy تلقائي عن طريق GitHub Actions)
 > **آخر مراجعة:** 2026-11-28
 
-هذا الدليل موجّه لشخص مبتدئ في Astro و Git. الأوامر ورسائل الخطأ المذكورة هنا **جُرِّبت فعلياً** على نسخة من المشروع. أي شيء لم يُنفَّذ بعد (مقترحات Phase 2) مكتوب بجانبه **(مقترح – لم يُنفَّذ بعد)**.
+هذا الدليل موجّه لشخص مبتدئ في Astro و Git. الأوامر ورسائل الخطأ المذكورة هنا **جُرِّبت فعلياً** على نسخة من المشروع. هذا الدليل يصف الحالة الحالية للمشروع، بما فيها تغييرات Phase 2 المنفَّذة محلياً.
 
 ---
 
@@ -56,7 +56,7 @@ shanxs74.github.io/
 | الملف / الفولدر | الوظيفة | متى تعدّله؟ |
 | --- | --- | --- |
 | `src/content/posts/` | كل المقالات بصيغة Markdown (لغة كتابة بعلامات بسيطة مثل `##` للعناوين) | كل مرة تنشر |
-| `src/content/config.ts` | الـ Schema الذي يتحقق من الـ Frontmatter أثناء الـ Build | عند إضافة حقل جديد (Phase 2) |
+| `src/content/config.ts` | Schema بـ `z.enum` يتحقق من قيم `category` المعتمدة أثناء الـ Build | عند إضافة أو تعديل قسم |
 | `src/config.ts` | عنوان الموقع، الوصف، البانر، بيانات البروفايل، روابط الـ Navbar | عند تغيير الهوية |
 | `src/pages/` | مسارات الموقع: الرئيسية، About، Archive، صفحة المقال، RSS | نادراً |
 | `.github/workflows/deploy.yml` | الـ Workflow الذي يبني الموقع ويرفعه على GitHub Pages | نادراً جداً |
@@ -64,7 +64,7 @@ shanxs74.github.io/
 
 ### ملفات موروثة من قالب Fuwari
 
-الفولدر `docs/` (ترجمات README) و`CONTRIBUTING.md` و`vercel.json` و`.github/ISSUE_TEMPLATE/` و`.github/pull_request_template.md` موروثة من القالب الأصلي ولا تؤثر على موقعك. لا تحذف شيئاً قبل أن نراجعه معاً في Phase 2.
+الفولدر `docs/` (ترجمات README) و`CONTRIBUTING.md` و`vercel.json` و`.github/ISSUE_TEMPLATE/` و`.github/pull_request_template.md` موروثة من القالب الأصلي ولا تؤثر على موقعك. هذه ملفات موروثة؛ راجع استخدامها قبل حذف أي منها.
 
 ---
 
@@ -293,41 +293,38 @@ git push                                    # ارفع إلى GitHub (فرع mai
 
 ### 3.3 كيف يظهر كل قسم في الموقع؟
 
-- الـ Sidebar فيه ودجت **Categories** يعرض كل قسم مع عدد مقالاته، ويرتّبها **أبجدياً** تلقائياً.
-- الضغط على القسم يفتح صفحة Archive مفلترة: `/archive/?category=<اسم القسم>`. الروابط الفعلية (جُرِّبت):
-  - `/archive/?category=SOC%20%26%20Blue%20Team%20Labs`
-  - `/archive/?category=CTF%20Writeups`
-  - `/archive/?category=Malware%20Analysis%20%26%20Reverse%20Engineering`
-  - `/archive/?category=Cloud%20Security%20(AWS)`
-- جُرِّب بـ 5 مقالات في 4 أقسام: كل قسم عرض مقالاته فقط ولم يحدث تداخل.
+- صفحات الأقسام الرئيسية لها روابط نظيفة ووصف خاص: `/soc/`، `/ctf/`، `/malware/`، `/cloud/`.
+- كل صفحة تعرض المقالات المنشورة التابعة لقسمها فقط. المقالات ذات `draft: true` لا تظهر على Production.
+- تظهر روابط SOC وCTF وMalware وCloud في Navbar على الشاشات الكبيرة، وفي قائمة الهاتف عبر زر Menu.
+- ودجت **Categories** في Sidebar يفتح صفحة الفلترة المناسبة، ويعرض الأقسام بالترتيب المخصص: SOC، CTF، Malware، Cloud، General.
+- صفحة `/archive/` ما زالت متاحة للبحث والفلترة الشاملة.
 
 ### 3.4 قواعد منع التداخل والتكرار
 
 1. **قسم واحد لكل مقال.** إن كان الموضوع يخص قسمين (مثلاً لاب Malware عن AWS) فاختر القسم الأقرب، وضع الباقي في `tags`.
-2. **الإملاء حرفي وحساس لحالة الحروف:** `SOC` و `soc` يظهران كقسمين منفصلين في الـ Sidebar (جُرِّب).
-3. المقال بدون `category` يظهر تحت **Uncategorized**.
+2. اكتب قيمة `category` كما هي في جدول 3.2. الـ Schema في `src/content/config.ts` يستخدم `z.enum([...])`؛ أي قيمة غير معتمدة، بما فيها اختلاف حالة الحروف أو خطأ إملائي، تفشل التحقق عند Build برسالة واضحة.
+3. **كل مقال له قسم معتمد.** عند غياب `category` يستخدم Schema قيمة `General` تلقائياً.
 4. **الأفضل وضع القيمة بين علامتي اقتباس** في الـ Frontmatter: `category: "Cloud Security (AWS)"`.
 
-### 3.5 إضافة قسم جديد مستقبلاً (مثال: Threat Hunting)
+### 3.5 إضافة قسم جديد مستقبلاً
 
-لا يحتاج الأمر تعديل أي كود حالياً. القسم الجديد يظهر تلقائياً بمجرد أن يستخدمه مقال.
+إضافة قسم تتطلب تحديث القائمة الثابتة والكود، حتى لا تظهر أقسام مكتوبة بأخطاء إملائية:
 
-1. **اختر الاسم النهائي** بالحرف، مثلاً `Threat Hunting`.
-2. **أنشئ فولدراً** `src/content/posts/threat-hunting/` (اختياري لكنه مفيد للتنظيم).
-3. **أنشئ أول مقال** داخله في فولدر خاص به، وضع في الـ Frontmatter `category: "Threat Hunting"`.
-4. شغّل `pnpm dev` وتأكد أن **Threat Hunting (1)** ظهر في Categories بالـ Sidebar، وأن الضغط عليه يعرض المقال.
-5. نفّذ `pnpm build` ثم Commit و Push.
-6. **أضف صفاً للقسم في جدول 3.2** بهذا الملف حتى يبقى الإملاء موحداً.
+1. أضف الاسم إلى `z.enum` في `src/content/config.ts`، وإلى ترتيب الأقسام في `src/utils/content-utils.ts`.
+2. أنشئ route نظيفاً في `src/pages/` إذا كان للقسم صفحة مخصصة، وأضف رابطها إلى `navBarConfig` في `src/config.ts`.
+3. حدّث جدول 3.2 بهذا الدليل، ثم شغّل `pnpm check` و`pnpm build`.
 
-### 3.6 تحسينات مقترحة لهذا النظام (مقترح – لم يُنفَّذ بعد)
+### 3.6 ترحيل PMA_Labs إلى المدونة
 
-الحالة الحالية تعمل، لكن لها حدود: الأقسام صفحات فلترة داخل `/archive/` (ليست صفحات مستقلة لها روابط نظيفة)، ولا يمكن ترتيبها يدوياً، وأي خطأ إملائي ينشئ قسماً جديداً بصمت. الاقتراحات لـ Phase 2:
+المختبرات المنقولة إلى `src/content/posts/malware/`:
 
-- **قفل الأقسام بقائمة ثابتة (`z.enum`) في `src/content/config.ts`.** جُرِّب على نسخة تجريبية، وفشل الـ Build عند الخطأ الإملائي برسالة: `category: Invalid enum value. Expected 'SOC & Blue Team Labs' | ... , received 'soc & blue team labs'`. بعدها تصبح إضافة قسم جديد بتعديل سطر واحد في هذه القائمة.
-- **صفحة مستقلة لكل قسم** (مثل `/soc/` و `/ctf/`) برابط نظيف ووصف خاص، مع روابطها في الـ Navbar.
-- **ترتيب مخصص للأقسام** بدل الترتيب الأبجدي.
+| المختبر | المسار | الحالة |
+| --- | --- | --- |
+| Lab01_01 | `malware/pma-lab01-01/` | Published (`draft: false`) |
+| Lab01_02 | `malware/pma-lab01-02/` | Published (`draft: false`) |
+| Lab01_04 | `malware/pma-lab01-04/` | Draft (`draft: true`) لوجود placeholders غير مكتملة |
 
-سيُحدَّث هذا القسم بعد تنفيذها.
+صور كل مختبر بجانب `index.md`، ومسارات الصور نسبية وتطابق حالة أحرف الملفات. أُزيلت عناوين H1 الزائدة، وأُضيفت أوصاف للصور، وعُطّفت الروابط وعناوين IP داخل المقالات.
 
 ---
 
@@ -350,14 +347,14 @@ git push                                    # ارفع إلى GitHub (فرع mai
 | `[ERROR] Image file not found: src/content/posts/...` | الحقل `image:` يشير لصورة غير موجودة | تأكد أن الصورة بجانب `index.md` وأن الاسم مطابق لحالة الحروف |
 | `[ImageNotFound] ... Could not find requested image ./x.png. Does it exist?` | صورة داخل نص المقال غير موجودة | ضع الصورة بجانب `index.md` أو صحّح المسار |
 | `[ERROR] Image file not found: src/assets/images/...` | حذفت صورة (بانر أو أفاتار) ما زال `src/config.ts` يشير إليها. **هذا أكثر سبب فشل حدث فعلاً في هذا الريبو:** 6 من أصل 7 Runs فاشلة في 2026-11-17. السبب أن واجهة GitHub تنشئ **Commit مستقلاً (وبالتالي Deploy مستقلاً) لكل خطوة** (رفع، تعديل، حذف) | اتبع هذا الترتيب دائماً: **(1)** ارفع الصورة الجديدة، **(2)** عدّل المسار في `src/config.ts`، **(3)** احذف الصورة القديمة. أو نفّذ الثلاثة في Commit واحد من جهازك بـ `git`. الموقع المنشور لا يتأثر (يبقى على آخر Deploy ناجح) لكن ستظهر ✗ حمراء |
-| ``[vite:css] ... The `link` class does not exist`` في `src/styles/markdown.css` | **خطأ عشوائي** في القالب الأصلي: ظهر في Run واحد من 14 Run على GitHub، وفي محاولتين من 9 على جهازنا، والكود نفسه ينجح في المحاولة التالية | لا تعدّل شيئاً. من **Actions** اضغط **Re-run failed jobs** أو أعد `pnpm build`. سنعالجه نهائياً في Phase 2 |
+| ``[vite:css] ... The `link` class does not exist`` في `src/styles/markdown.css` | كان Tailwind يتلقى اسم utility غير معرّف `link` ضمن `@apply` | أزيلت `link` من `@apply`، مع إبقاء تنسيق الروابط عبر utilities وقواعد CSS الموجودة. شغّل `pnpm build` للتحقق |
 | ينجح على Windows ويفشل على GitHub | اختلاف حالة الحروف (مثل `Images/` مقابل `images/`) | وحّد أسماء الفولدرات والصور بحروف صغيرة |
 | `! [rejected] main -> main (fetch first)` | GitHub فيه Commits ليست عندك | `git pull --rebase` ثم `git push` |
 | `Use "pnpm install" for installation in this project.` | استخدمت `npm` | استخدم `pnpm` |
 | المقال لا يظهر على الموقع | `draft: true`، أو الفولدر خارج `src/content/posts/`، أو Run الـ Deploy فشل، أو الـ Cache | راجع هذه الأربعة بالترتيب، ثم `Ctrl+F5` |
 | قسمان متشابهان في الـ Sidebar (`SOC` و `soc`) | اختلاف حالة الحروف في `category` | وحّد الإملاء في كل المقالات |
 | الموقع كله 404 أو لا يتحدّث بعد Push ناجح | **Settings ← Pages ← Source** ليس **GitHub Actions** | غيّره ثم أعد تشغيل الـ Workflow (**Run workflow**) |
-| `pnpm check` يعرض **2 errors** (في `Navbar.astro` و `archive.astro`) | أخطاء TypeScript قديمة في القالب الأصلي (موجودة قبل أي تعديل منّا) | تجاهلها: لا تمنع الـ Build ولا الـ Deploy |
+| `pnpm check` يعرض أخطاء في `Navbar.astro` أو `archive.astro` | تحقق من تعريف props ومكوّنات Svelte؛ هذان الموضعان جرى إصلاح typing لهما | شغّل `pnpm check` وتأكد أن النتيجة `0 errors` |
 
 ### 4.3 قواعد YAML في الـ Frontmatter (تمنع 90% من الأخطاء)
 

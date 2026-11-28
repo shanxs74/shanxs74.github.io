@@ -1,0 +1,15 @@
+---
+import { getCollection } from "astro:content";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import PostPage from "@components/PostPage.astro";
+
+const title = "CTF Writeups";
+const description = "Capture the Flag challenges, walkthroughs, and lessons learned.";
+const allPosts = await getCollection("posts");
+const posts = allPosts.filter((post) => (import.meta.env.PROD ? post.data.draft !== true : true) && post.data.category === title).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const page = { data: posts };
+---
+<MainGridLayout title={title} description={description}>
+  <section class="card-base p-6 md:p-9 rounded-[var(--radius-large)] mb-4"><h1 class="text-3xl font-bold text-[var(--primary)]">{title}</h1><p class="text-75 mt-3">{description}</p></section>
+  <PostPage page={page}></PostPage>
+</MainGridLayout>

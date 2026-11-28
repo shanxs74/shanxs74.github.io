@@ -98,8 +98,20 @@ export async function getCategoryList(): Promise<Category[]> {
 		count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
 	});
 
+	const categoryOrder = [
+		"SOC & Blue Team Labs",
+		"CTF Writeups",
+		"Malware Analysis & Reverse Engineering",
+		"Cloud Security (AWS)",
+		"General",
+	];
 	const lst = Object.keys(count).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
+		const orderA = categoryOrder.indexOf(a);
+		const orderB = categoryOrder.indexOf(b);
+		if (orderA === -1 && orderB === -1) return a.localeCompare(b);
+		if (orderA === -1) return 1;
+		if (orderB === -1) return -1;
+		return orderA - orderB;
 	});
 
 	const ret: Category[] = [];

@@ -44,6 +44,10 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Home,
 		LinkPreset.Archive,
 		LinkPreset.About,
+		{ name: 'SOC', url: '/soc/' },
+		{ name: 'CTF', url: '/ctf/' },
+		{ name: 'Malware', url: '/malware/' },
+		{ name: 'Cloud', url: '/cloud/' },
 		{
 			name: "GitHub",
 			url: "https://github.com/shanxs74", // Internal links should not include the base path, as it is automatically added
